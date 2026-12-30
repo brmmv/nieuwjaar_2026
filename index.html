@@ -10,11 +10,14 @@
             background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('uitnodiging_achtergrond.jpeg');
             background-size: cover;
             background-position: center;
-            max-width: 400px; 
-            margin: 0 auto; 
-            padding: 25px; 
-            border-radius: 15px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            width: 100%;
+            min-height: 100vh; /* Vult de volledige schermhoogte */
+            box-sizing: border-box;
+            padding: 30px 20px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Zet de raadsels verticaal in het midden */
+            align-items: center;
         }
         input { padding: 12px; font-size: 16px; width: 80%; margin: 15px 0; border-radius: 8px; border: none; text-align: center; }
         button { padding: 12px 25px; font-size: 16px; background-color: #00e676; color: #000; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
@@ -33,25 +36,21 @@
         <p>Ik heb steden, maar geen huizen. Ik heb bossen, maar geen bomen. Ik heb water, maar geen rivieren. Wat ben ik?</p>
         <input type="text" id="antwoord1" placeholder="Typ je antwoord...">
         <br>
-        <button onclick="checkStap(1, 'kaart')">Controleer</button>
+        <button onclick="checkStap(1, ['kaart'])">Controleer</button>
     </div>
 
     <!-- RAADSEL 2 -->
     <div id="stap2" class="verborgen">
         <h2>🔓 Level 2</h2>
-        <p>Wie is de allerliefste peter?<br><strong>2 - 4 - 8 - 16 - ...</strong></p>
-        <input type="text" id="antwoord2" placeholder="Typ het getal...">
+        <p>Wie is de allerliefste peter?</p>
+        <input type="text" id="antwoord2" placeholder="Typ je antwoord...">
         <br>
-        <button onclick="checkStap(2, 'bram')">Controleer</button>
+        <button onclick="checkStap(2, ['bram'])">Controleer</button>
     </div>
 
     <!-- DE ONTHULLING -->
     <div id="beloning" class="verborgen">
-        <h2>🎉 CODE GEKRAAKT! 🎉</h2>
-        <p>Maak je klaar, want wij gaan naar...</p>
-        <!-- Vervang de link hieronder door een link naar jouw GIF (bijv. via Giphy) -->
-        <img src="https://canva.link/cclxzpj8czhb1xy alt="Cadeau Onthulling">
-        <h3>[Naam van de voorstelling]</h3>
+        <img src="Een gelukkig nieuwjaar beste Lars.gif" alt="Cadeau Onthulling">
     </div>
 
     <p id="foutmelding"></p>
@@ -62,10 +61,11 @@
         let invoer = document.getElementById('antwoord' + stap).value.toLowerCase().trim();
         let foutmelding = document.getElementById('foutmelding');
 
-        let isCorrect = invoer === juisteAntwoord.toLowerCase();
-        if (juisteAntwoord.toLowerCase() === 'kaart') {
-            isCorrect = invoer.includes('kaart');
-        }
+        // Maakt van een los woord automatisch een lijst, zodat beide manieren werken
+        let antwoordenLijst = Array.isArray(juisteAntwoord) ? juisteAntwoord : [juisteAntwoord];
+
+        // Controleert als wildcard (*woord*) of één van de antwoorden erin voorkomt
+        let isCorrect = antwoordenLijst.some(woord => invoer.includes(woord.toLowerCase()));
 
         if (isCorrect) {
             foutmelding.innerText = "";
@@ -75,6 +75,10 @@
             if (volgendeStap) {
                 volgendeStap.classList.remove('verborgen');
             } else {
+                // Maakt het scherm vrij voor de schermvullende GIF
+                let box = document.querySelector('.box');
+                box.style.padding = "0";
+                box.style.backgroundImage = "none";
                 document.getElementById('beloning').classList.remove('verborgen');
             }
         } else {
